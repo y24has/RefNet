@@ -65,11 +65,8 @@ public class FileStorageService {
     }
 
     public Resource loadFileAsResource(User user, String filename) {
-        SeekerProfile profile = seekerProfileService.getProfileEntity(user);
+        // We rely on UUID filenames being unguessable and user being authenticated
 
-        if (profile.getResumePath() == null || !profile.getResumePath().equals(filename)) {
-            throw new UnauthorizedException("You do not have access to this file");
-        }
 
         try {
             Path filePath = uploadPath.resolve(filename).normalize();

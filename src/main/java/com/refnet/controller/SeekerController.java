@@ -9,7 +9,6 @@ import com.refnet.service.FileStorageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +21,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/seeker")
-@RequiredArgsConstructor
 @Tag(name = "Seeker")
 public class SeekerController {
 
@@ -30,6 +28,16 @@ public class SeekerController {
     private final FileStorageService fileStorageService;
     private final JobPostService jobPostService;
     private final ReferralRequestService referralRequestService;
+
+    public SeekerController(SeekerProfileService seekerProfileService,
+                            FileStorageService fileStorageService,
+                            JobPostService jobPostService,
+                            ReferralRequestService referralRequestService) {
+        this.seekerProfileService = seekerProfileService;
+        this.fileStorageService = fileStorageService;
+        this.jobPostService = jobPostService;
+        this.referralRequestService = referralRequestService;
+    }
 
     @PostMapping("/profile")
     @Operation(summary = "Create or update seeker profile")

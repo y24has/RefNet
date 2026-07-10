@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RefNet - Referral Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div id="notification" class="notification"></div>
+
+    <!-- 1. Authentication Screens -->
+    <div id="auth-screen" class="auth-container glass-panel">
+        <div class="auth-header">
+            <h2 id="auth-title">Welcome to RefNet</h2>
+            <p id="auth-subtitle">Login to connect with referrals</p>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+            <div class="form-group" id="name-group" style="display: none;">
+                <label for="reg-name">Full Name</label>
+                <input type="text" id="reg-name" class="form-input" placeholder="John Doe">
+            </div>
+
+            <div class="form-group">
+                <label for="auth-email">Email Address</label>
+                <input type="email" id="auth-email" class="form-input" placeholder="you@domain.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="auth-password">Password</label>
+                <input type="password" id="auth-password" class="form-input" placeholder="••••••••" required>
+            </div>
+
+            <div class="form-group" id="role-group" style="display: none;">
+                <label>Register As</label>
+                <div class="role-selector">
+                    <div class="role-option">
+                        <input type="radio" id="role-seeker" name="reg-role" value="SEEKER" checked>
+                        <label for="role-seeker" class="role-label">Job Seeker</label>
+                    </div>
+                    <div class="role-option">
+                        <input type="radio" id="role-employee" name="reg-role" value="EMPLOYEE">
+                        <label for="role-employee" class="role-label">Company Employee</label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" id="auth-submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+        </form>
+
+        <p class="auth-toggle" id="auth-toggle-text">
+            Don't have an account? <span onclick="toggleAuthMode(true)">Register here</span>
+        </p>
+    </div>
+
+    <!-- 2. Main Application Interface -->
+    <div id="main-app" style="display: none;">
+        <header>
+            <div class="brand">
+                <span class="brand-logo">RefNet</span>
+                <span class="brand-badge" id="app-user-role-badge">Seeker</span>
+            </div>
+            <div class="user-nav">
+                <div class="user-info">
+                    <div class="user-name" id="nav-user-name">Loading...</div>
+                    <div class="user-role" id="nav-user-email">...</div>
+                </div>
+                <button onclick="handleLogout()" class="btn btn-secondary btn-danger">Log Out</button>
+            </div>
+        </header>
+
+        <main>
+            <div class="dashboard-grid">
+                
+                <!-- Left Sidebar: Profile Card -->
+                <aside class="glass-panel profile-card">
+                    <h3>My Profile</h3>
+                    
+                    <div id="profile-display-section">
+                        <!-- Seeker Profile View -->
+                        <div id="seeker-profile-fields" style="display: none;">
+                            <div class="form-group">
+                                <label>LinkedIn Profile</label>
+                                <div id="lbl-seeker-linkedin" style="word-break: break-all;">Not Set</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Skills</label>
+                                <div id="lbl-seeker-skills">Not Set</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Bio</label>
+                                <div id="lbl-seeker-bio">Not Set</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Resume Status</label>
+                                <div id="lbl-seeker-resume">No resume uploaded</div>
+                            </div>
+                            <div class="form-group">
+                                <label>College Verification</label>
+                                <div id="lbl-seeker-college-email">Unverified</div>
+                                <span id="badge-college-verified" class="profile-status-badge status-unverified">Unverified</span>
+                            </div>
+                        </div>
+
+                        <!-- Employee Profile View -->
+                        <div id="employee-profile-fields" style="display: none;">
+                            <div class="form-group">
+                                <label>Company</label>
+                                <div id="lbl-employee-company" style="font-weight: 600; font-size: 1.1rem;">Not Set</div>
+                            </div>
+                            <div class="form-group">
+                                <label>LinkedIn Profile</label>
+                                <div id="lbl-employee-linkedin" style="word-break: break-all;">Not Set</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Work Email Verification</label>
+                                <div id="lbl-employee-work-email">Unverified</div>
+                                <span id="badge-work-verified" class="profile-status-badge status-unverified">Unverified</span>
+                            </div>
+                        </div>
+
+                        <button onclick="showProfileEditForm()" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">Edit Profile</button>
+                    </div>
+
+                    <!-- Profile Edit Form -->
+                    <form id="profile-edit-form" style="display: none;" onsubmit="handleProfileSave(event)">
+                        <!-- Seeker Inputs -->
+                        <div id="seeker-inputs" style="display: none;">
+                            <div class="form-group">
+                                <label for="edit-seeker-linkedin">LinkedIn URL</label>
+                                <input type="url" id="edit-seeker-linkedin" class="form-input" placeholder="https://linkedin.com/in/username">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-seeker-skills">Skills (Comma separated)</label>
+                                <input type="text" id="edit-seeker-skills" class="form-input" placeholder="Java, Spring Boot, React">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-seeker-bio">Bio</label>
+                                <textarea id="edit-seeker-bio" class="form-input" placeholder="Tell us about yourself..." style="resize: vertical; min-height: 80px;"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-seeker-college-email">College Email (Optional for Verification)</label>
+                                <input type="email" id="edit-seeker-college-email" class="form-input" placeholder="you@university.edu">
+                            </div>
+                        </div>
+
+                        <!-- Employee Inputs -->
+                        <div id="employee-inputs" style="display: none;">
+                            <div class="form-group">
+                                <label for="edit-employee-company">Company Name</label>
+                                <input type="text" id="edit-employee-company" class="form-input" placeholder="e.g. Google, Microsoft">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-employee-linkedin">LinkedIn URL</label>
+                                <input type="url" id="edit-employee-linkedin" class="form-input" placeholder="https://linkedin.com/in/username">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-employee-work-email">Work Email (Optional for Verification)</label>
+                                <input type="email" id="edit-employee-work-email" class="form-input" placeholder="you@company.com">
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                            <button type="submit" class="btn btn-primary" style="flex: 1;">Save</button>
+                            <button type="button" onclick="cancelProfileEdit()" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+                        </div>
+                    </form>
+
+                    <!-- Verification actions (Email OTP & Resume Upload) -->
+                    <div id="profile-actions-section" style="margin-top: 1.5rem;">
+                        <!-- Resume Upload -->
+                        <div id="resume-upload-section" style="display: none;" class="action-box">
+                            <label style="display:block; margin-bottom: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">UPLOAD RESUME (PDF)</label>
+                            <input type="file" id="resume-file-input" accept=".pdf" style="display:none;" onchange="handleResumeUpload()">
+                            <button onclick="document.getElementById('resume-file-input').click()" class="btn btn-secondary" style="width: 100%; font-size: 0.85rem;">Choose & Upload File</button>
+                        </div>
+
+                        <!-- Email Verification Trigger -->
+                        <div id="verification-trigger-section" style="display: none;" class="action-box">
+                            <button onclick="requestOtp()" class="btn btn-secondary btn-primary" style="width: 100%; font-size: 0.85rem;">Verify Domain Email</button>
+                        </div>
+
+                        <!-- OTP Entry Box -->
+                        <div id="otp-entry-section" style="display: none;" class="action-box otp-verification-section">
+                            <div class="form-group">
+                                <label for="otp-code">Enter OTP sent to email</label>
+                                <input type="text" id="otp-code" class="form-input" placeholder="6-digit code">
+                            </div>
+                            <button onclick="submitOtp()" class="btn btn-primary" style="width: 100%; font-size: 0.85rem;">Verify OTP</button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Right Area: Content Feed / Active Tab Views -->
+                <section class="content-area">
+                    
+                    <!-- SEEKER DASHBOARD CONTENT -->
+                    <div id="seeker-dashboard" style="display: none;">
+                        <div class="tabs">
+                            <button class="tab-btn active" onclick="switchDashboardTab('seeker-jobs', this)">Browse Jobs</button>
+                            <button class="tab-btn" onclick="switchDashboardTab('seeker-requests', this); loadSeekerRequests()">My Referral Requests</button>
+                        </div>
+
+                        <!-- Tab 1: Browse Jobs -->
+                        <div id="seeker-jobs" class="tab-pane active" style="margin-top: 1.5rem;">
+                            <div class="jobs-list" id="job-feed">
+                                <!-- Loaded dynamically via app.js -->
+                                <div style="text-align: center; color: var(--text-secondary); padding: 3rem;">Loading jobs...</div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 2: Sent Referral Requests -->
+                        <div id="seeker-requests" class="tab-pane" style="margin-top: 1.5rem;">
+                            <div class="requests-list" id="seeker-requests-feed">
+                                <!-- Loaded dynamically -->
+                                <div style="text-align: center; color: var(--text-secondary); padding: 3rem;">Loading requests...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EMPLOYEE DASHBOARD CONTENT -->
+                    <div id="employee-dashboard" style="display: none;">
+                        <div class="tabs">
+                            <button class="tab-btn active" onclick="switchDashboardTab('employee-requests', this); loadEmployeeRequests()">Incoming Requests</button>
+                            <button class="tab-btn" onclick="switchDashboardTab('employee-jobs', this); loadEmployeeJobs()">My Job Posts</button>
+                        </div>
+
+                        <!-- Tab 1: Incoming requests -->
+                        <div id="employee-requests" class="tab-pane active" style="margin-top: 1.5rem;">
+                            <div class="requests-list" id="employee-incoming-feed">
+                                <!-- Loaded dynamically -->
+                                <div style="text-align: center; color: var(--text-secondary); padding: 3rem;">Loading incoming requests...</div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 2: Manage Job Posts -->
+                        <div id="employee-jobs" class="tab-pane" style="margin-top: 1.5rem;">
+                            <!-- Create Job Post Button/Form Panel -->
+                            <div class="glass-panel" style="padding: 1.5rem; margin-bottom: 2rem;">
+                                <h4 style="margin-bottom: 1rem;">Post a New Referral Opportunity</h4>
+                                <form id="job-post-form" onsubmit="handleCreateJob(event)">
+                                    <div class="form-row">
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="job-title">Job Title</label>
+                                            <input type="text" id="job-title" class="form-input" placeholder="e.g. Software Engineer II" required>
+                                        </div>
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="job-req-id">Job Requisition ID / Link</label>
+                                            <input type="text" id="job-req-id" class="form-input" placeholder="e.g. REQ-98212" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="job-desc">Job Description / Requirements</label>
+                                        <textarea id="job-desc" class="form-input" placeholder="Describe the role or paste the link..." style="resize: vertical; min-height: 80px;" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Publish Job Post</button>
+                                </form>
+                            </div>
+
+                            <div class="jobs-list" id="employee-jobs-feed">
+                                <!-- Loaded dynamically -->
+                                <div style="text-align: center; color: var(--text-secondary); padding: 3rem;">Loading posted jobs...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Referral Request Note Dialog modal wrapper -->
+    <div id="referral-modal" class="glass-panel" style="display:none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; max-width: 500px; padding: 2rem; z-index: 200; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
+        <h3 style="margin-bottom: 0.5rem;" id="modal-job-title">Request Referral</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;" id="modal-job-company">Company</p>
+        
+        <form onsubmit="submitReferralRequest(event)">
+            <input type="hidden" id="modal-job-id">
+            <div class="form-group">
+                <label for="referral-note">Referral Note for Employee</label>
+                <textarea id="referral-note" class="form-input" placeholder="Briefly describe why you are a good fit for this role, or paste your pitch..." style="resize: vertical; min-height: 120px;" required></textarea>
+            </div>
+            <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.5rem;">
+                <button type="button" onclick="closeReferralModal()" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn btn-primary">Send Request</button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Modal Backdrop -->
+    <div id="modal-backdrop" onclick="closeReferralModal()" style="display:none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 199;"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
